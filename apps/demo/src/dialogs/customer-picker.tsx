@@ -4,7 +4,12 @@ import { RefreshCwIcon, SearchIcon, UsersIcon } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { Dialog, defineDialog, type DialogProps } from "@/components/x-dialog"
+import {
+  Dialog,
+  defineDialog,
+  useDialog,
+  type DialogProps,
+} from "@/components/x-dialog"
 import { cn } from "@/lib/utils"
 
 export type Customer = {
@@ -70,10 +75,8 @@ function makeCustomers(seed: number): Customer[] {
   })
 }
 
-function CustomerPickerSurface({
-  resolve,
-  dismiss,
-}: DialogProps<void, Customer>) {
+function CustomerPickerSurface({ resolve }: DialogProps<void, Customer>) {
+  const { requestClose } = useDialog()
   const [seed, setSeed] = React.useState(1)
   const [query, setQuery] = React.useState("")
   const [selectedId, setSelectedId] = React.useState<string | null>(null)
@@ -171,7 +174,7 @@ function CustomerPickerSurface({
             ? `Selected: ${selected.name}`
             : "Double-click a row to choose it."}
         </span>
-        <Button variant="outline" onClick={dismiss}>
+        <Button variant="outline" onClick={requestClose}>
           Cancel
         </Button>
         <Button

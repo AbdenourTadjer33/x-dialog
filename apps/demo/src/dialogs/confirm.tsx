@@ -1,7 +1,12 @@
 import { CircleAlertIcon } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
-import { Dialog, defineDialog, type DialogProps } from "@/components/x-dialog"
+import {
+  Dialog,
+  defineDialog,
+  useDialog,
+  type DialogProps,
+} from "@/components/x-dialog"
 
 export type ConfirmPayload = {
   title: string
@@ -13,15 +18,15 @@ export type ConfirmPayload = {
 function ConfirmSurface({
   payload,
   resolve,
-  dismiss,
 }: DialogProps<ConfirmPayload, true>) {
+  const { requestClose } = useDialog()
   return (
     <>
       <Dialog.Body className="text-muted-foreground">
         {payload.description}
       </Dialog.Body>
       <Dialog.Footer>
-        <Button variant="outline" onClick={dismiss}>
+        <Button variant="outline" onClick={requestClose}>
           Cancel
         </Button>
         <Button

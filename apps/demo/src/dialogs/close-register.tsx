@@ -9,7 +9,12 @@ import {
   FieldLabel,
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
-import { Dialog, defineDialog, type DialogProps } from "@/components/x-dialog"
+import {
+  Dialog,
+  defineDialog,
+  useDialog,
+  type DialogProps,
+} from "@/components/x-dialog"
 import { cn } from "@/lib/utils"
 import { formatMoney, type RegisterClosing } from "@/store/back-office"
 
@@ -20,8 +25,8 @@ import { formatMoney, type RegisterClosing } from "@/store/back-office"
 function CountCashSurface({
   payload,
   resolve,
-  dismiss,
 }: DialogProps<{ expectedCents: number }, { countedCents: number }>) {
+  const { requestClose } = useDialog()
   const [counted, setCounted] = React.useState("")
   const [error, setError] = React.useState<string | null>(null)
 
@@ -74,7 +79,7 @@ function CountCashSurface({
         >
           Use expected amount
         </Button>
-        <Button type="button" variant="outline" onClick={dismiss}>
+        <Button type="button" variant="outline" onClick={requestClose}>
           Cancel
         </Button>
         <Button type="submit">Continue</Button>

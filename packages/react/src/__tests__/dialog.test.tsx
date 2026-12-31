@@ -57,12 +57,15 @@ function GuardedSurface({
   payload,
   resolve,
 }: DialogProps<{ allow: () => boolean | Promise<boolean> }, string>) {
-  const { id } = useDialog()
+  const { id, requestClose } = useDialog()
   useDialogCloseGuard(payload.allow)
 
   return (
     <div>
       <span data-testid="instance-id">{id}</span>
+      <button type="button" onClick={requestClose}>
+        cancel
+      </button>
       <button type="button" onClick={() => resolve("saved")}>
         save
       </button>
@@ -432,6 +435,25 @@ describe("close guards", () => {
 
     await waitFor(() => expect(result.settled).toBe(true))
     expect(result.value).toBeNull()
+  })
+
+  it("runs the guard for a Cancel button wired to useDialog().requestClose", async () => {
+    let allowed = false
+    const allow = vi.fn(() => allowed)
+    const h = harness()
+    const result = openAndTrack(() => h.actions.open(guardedDialog, { allow }))
+
+    fireEvent.click(await screen.findByRole("button", { name: "cancel" }))
+    await act(async () => {})
+    expect(allow).toHaveBeenCalledTimes(1)
+    expect(result.settled).toBe(false)
+    expect(frames()).toHaveLength(1)
+
+    allowed = true
+    fireEvent.click(screen.getByRole("button", { name: "cancel" }))
+    await waitFor(() => expect(result.settled).toBe(true))
+    expect(result.value).toBeNull()
+    expect(allow).toHaveBeenCalledTimes(2)
   })
 
   it("lets resolve() bypass the guard", async () => {

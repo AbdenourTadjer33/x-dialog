@@ -9,7 +9,12 @@ import {
   FieldLabel,
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
-import { Dialog, defineDialog, type DialogProps } from "@/components/x-dialog"
+import {
+  Dialog,
+  defineDialog,
+  useDialog,
+  type DialogProps,
+} from "@/components/x-dialog"
 
 function validate(name: string, original: string): string | null {
   if (!name.trim()) return "Enter a file name."
@@ -21,8 +26,8 @@ function validate(name: string, original: string): string | null {
 function RenameSurface({
   payload,
   resolve,
-  dismiss,
 }: DialogProps<{ name: string }, string>) {
+  const { requestClose } = useDialog()
   const [name, setName] = React.useState(payload.name)
   const [touched, setTouched] = React.useState(false)
   const error = validate(name, payload.name)
@@ -67,7 +72,7 @@ function RenameSurface({
         </Field>
       </Dialog.Body>
       <Dialog.Footer>
-        <Button type="button" variant="outline" onClick={dismiss}>
+        <Button type="button" variant="outline" onClick={requestClose}>
           Cancel
         </Button>
         <Button type="submit">Rename</Button>

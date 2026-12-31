@@ -152,14 +152,15 @@ export function Providers({ children }: { children: React.ReactNode }) {
 import {
   Dialog,
   defineDialog,
+  useDialog,
   type DialogProps,
 } from "@/components/ui/x-dialog"
 
 function RenameSurface({
   payload,
   resolve,
-  dismiss,
 }: DialogProps<{ name: string }, string>) {
+  const { requestClose } = useDialog()
   const [name, setName] = useState(payload.name)
 
   return (
@@ -178,7 +179,7 @@ function RenameSurface({
         />
       </Dialog.Body>
       <Dialog.Footer>
-        <Button type="button" variant="outline" onClick={dismiss}>
+        <Button type="button" variant="outline" onClick={requestClose}>
           Cancel
         </Button>
         <Button type="submit">Rename</Button>
@@ -211,7 +212,7 @@ const name = await open(renameDialog, { name: "roadmap.md" }) // string | null
 
 - **Typed end to end.** The payload is checked at the call site, the result is inferred, and dismissal is always `null`.
 - **Stacking.** Await a dialog from inside a dialog. The stack is last-in-first-out, and Escape and outside clicks only reach the top one.
-- **Close guards.** `useDialogCloseGuard` runs on Escape, outside click and the close button, so there's no way to close around it. Guards can be async and can open another dialog to ask. Repeated close requests while a guard is deciding run it only once.
+- **Close guards.** `useDialogCloseGuard` runs on Escape, outside click, the close button and `useDialog().requestClose()` (wire Cancel buttons to it), so there's no way to close around it. Guards can be async and can open another dialog to ask. Repeated close requests while a guard is deciding run it only once.
 - **Window chrome.** Drag by the titlebar (or with the arrow keys), double-click to maximize, and get restored to exactly where you left it. Dragging writes a CSS transform directly and never re-renders React.
 - **Working surfaces.** `Dialog.Toolbar`, a scrolling `Dialog.Body`, a pinned `Dialog.Footer`, and `Dialog.TitlebarActions` for your own titlebar buttons. Width and height presets.
 - **Accessible.** Real Radix or Base UI dialogs: focus trap, `aria-modal`, title and description wired, focus returned to whatever opened the dialog. Initial focus goes to `[data-autofocus]` or the first field.

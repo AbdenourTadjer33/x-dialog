@@ -19,10 +19,11 @@ export function useDialog(): DialogInstanceContextValue {
 /**
  * Block closing while the surface has work worth keeping.
  *
- * Runs on Escape, outside click and the close button — one path, so there is
- * no way to close around it. Return `false` (or a promise of it) to stay open.
- * The guard may be async and may open another dialog. `resolve()` and
- * `dismiss()` from inside the surface skip it: they are deliberate.
+ * Runs on Escape, outside click, the close button and `useDialog().requestClose()`
+ * — one path, so there is no way to close around it. Wire Cancel buttons to
+ * `requestClose` so they go through it too. Return `false` (or a promise of it)
+ * to stay open. The guard may be async and may open another dialog. `resolve()`
+ * and `dismiss()` from inside the surface skip it: they are deliberate.
  *
  * @example
  * const { open } = useDialogs()

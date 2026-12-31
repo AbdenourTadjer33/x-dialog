@@ -17,6 +17,7 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import {
   Dialog,
   defineDialog,
+  useDialog,
   useDialogCloseGuard,
   type DialogProps,
 } from "@/components/x-dialog"
@@ -38,8 +39,8 @@ const REASONS: { value: StockReason; label: string; direction: Direction }[] = [
 function AdjustStockSurface({
   payload,
   resolve,
-  dismiss,
 }: DialogProps<{ product: Product }, Product>) {
+  const { requestClose } = useDialog()
   const { adjustStock } = useBackOffice()
   const [direction, setDirection] = React.useState<Direction>("add")
   const [reason, setReason] = React.useState<StockReason>("delivery")
@@ -142,7 +143,7 @@ function AdjustStockSurface({
         <Button
           type="button"
           variant="outline"
-          onClick={dismiss}
+          onClick={requestClose}
           disabled={saving}
         >
           Cancel

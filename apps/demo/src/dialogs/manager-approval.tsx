@@ -13,7 +13,12 @@ import {
   InputOTPGroup,
   InputOTPSlot,
 } from "@/components/ui/input-otp"
-import { Dialog, defineDialog, type DialogProps } from "@/components/x-dialog"
+import {
+  Dialog,
+  defineDialog,
+  useDialog,
+  type DialogProps,
+} from "@/components/x-dialog"
 import { formatMoney } from "@/store/back-office"
 
 const MANAGERS: Record<string, string> = { "1234": "Sam (store manager)" }
@@ -21,11 +26,11 @@ const MANAGERS: Record<string, string> = { "1234": "Sam (store manager)" }
 function ManagerApprovalSurface({
   payload,
   resolve,
-  dismiss,
 }: DialogProps<
   { amountCents: number; reason: string },
   { approvedBy: string }
 >) {
+  const { requestClose } = useDialog()
   const [pin, setPin] = React.useState("")
   const [error, setError] = React.useState(false)
 
@@ -79,7 +84,7 @@ function ManagerApprovalSurface({
         </Field>
       </Dialog.Body>
       <Dialog.Footer>
-        <Button type="button" variant="outline" onClick={dismiss}>
+        <Button type="button" variant="outline" onClick={requestClose}>
           Cancel
         </Button>
         <Button type="submit" disabled={pin.length < 4}>

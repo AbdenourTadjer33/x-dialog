@@ -15,6 +15,7 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import {
   Dialog,
   defineDialog,
+  useDialog,
   useDialogCloseGuard,
   useDialogs,
   type DialogProps,
@@ -32,8 +33,8 @@ import { managerApprovalDialog } from "./manager-approval"
 function RefundOrderSurface({
   payload,
   resolve,
-  dismiss,
 }: DialogProps<{ order: Order }, Refund>) {
+  const { requestClose } = useDialog()
   const { order } = payload
   const { open } = useDialogs()
   const { refundOrder } = useBackOffice()
@@ -196,7 +197,7 @@ function RefundOrderSurface({
         <Button
           type="button"
           variant="outline"
-          onClick={dismiss}
+          onClick={requestClose}
           disabled={saving}
         >
           Cancel

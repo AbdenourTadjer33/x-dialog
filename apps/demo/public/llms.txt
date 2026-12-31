@@ -33,7 +33,8 @@ import {
 ## Define
 
 ```tsx
-function RenameSurface({ payload, resolve, dismiss }: DialogProps<{ name: string }, string>) {
+function RenameSurface({ payload, resolve }: DialogProps<{ name: string }, string>) {
+  const { requestClose } = useDialog() // Cancel goes through the close guard
   const [name, setName] = useState(payload.name)
   return (
     <form className="contents" onSubmit={(e) => { e.preventDefault(); resolve(name) }}>
@@ -41,7 +42,7 @@ function RenameSurface({ payload, resolve, dismiss }: DialogProps<{ name: string
         <Input data-autofocus value={name} onChange={(e) => setName(e.target.value)} />
       </Dialog.Body>
       <Dialog.Footer>
-        <Button type="button" variant="outline" onClick={dismiss}>Cancel</Button>
+        <Button type="button" variant="outline" onClick={requestClose}>Cancel</Button>
         <Button type="submit">Rename</Button>
       </Dialog.Footer>
     </form>
@@ -82,14 +83,14 @@ useDialogCloseGuard(async () => {
 })
 ```
 
-Runs on Escape, outside click, close button and requestClose(). resolve()/dismiss() skip it. May be async; may open dialogs; a throwing guard keeps the dialog open.
+Runs on Escape, outside click, close button and requestClose(). resolve()/dismiss() skip it, so Cancel buttons call requestClose, never dismiss. May be async; may open dialogs; a throwing guard keeps the dialog open.
 
 ## Rules
 
 1. Always pass both type arguments to defineDialog<Payload, Result>. Use `void` for no payload.
 2. `null` always means dismissed. Never make null a meaningful Result.
 3. A surface returns slots as a fragment. Never wrap Dialog.Body/Footer/Toolbar in a div. For forms use `<form className="contents">`.
-4. Settle only with resolve(value) or dismiss(). Do not manage open state. Do not nest x-dialog surfaces inside shadcn's <Dialog>.
+4. Settle with resolve(value). Cancel buttons call useDialog().requestClose (runs the guard); use dismiss() only to close from code on purpose. Do not manage open state. Do not nest x-dialog surfaces inside shadcn's <Dialog>.
 5. Mark the first input `data-autofocus` when it is not the first tabbable element.
 6. Read reactive values for guards during render.
 7. Open dialogs from event handlers or effects, never during render.

@@ -18,14 +18,18 @@ export type DialogProps<Payload = void, Result = void> = {
   payload: Payload
   /** Settle the caller's promise with `result`, then close. */
   resolve: (result: Result) => void
-  /** Settle the caller's promise with `null`, then close. Skips the close guard. */
+  /**
+   * Settle the caller's promise with `null`, then close. Skips the close guard,
+   * so it is not for Cancel buttons: use `useDialog().requestClose` there.
+   */
   dismiss: () => void
 }
 
 /**
  * Return `false` (or a promise of it) to keep the dialog open.
  *
- * Runs on every user-initiated close: Escape, outside click and the close button.
+ * Runs on every user-initiated close: Escape, outside click, the close button
+ * and `useDialog().requestClose()` (what a footer Cancel button should call).
  */
 export type DialogCloseGuard = () => boolean | Promise<boolean>
 

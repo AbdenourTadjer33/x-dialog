@@ -36,6 +36,7 @@ import { Button } from "@/components/ui/button"
 import {
   Dialog,
   defineDialog,
+  useDialog,
   type DialogProps,
 } from "@/components/ui/x-dialog"
 
@@ -45,8 +46,8 @@ type Result = { name: string; private: boolean }
 function DuplicateProjectSurface({
   payload,
   resolve,
-  dismiss,
 }: DialogProps<Payload, Result>) {
+  const { requestClose } = useDialog()
   const [name, setName] = React.useState(`${payload.projectName} copy`)
   return (
     <form
@@ -64,7 +65,7 @@ function DuplicateProjectSurface({
         />
       </Dialog.Body>
       <Dialog.Footer>
-        <Button type="button" variant="outline" onClick={dismiss}>
+        <Button type="button" variant="outline" onClick={requestClose}>
           Cancel
         </Button>
         <Button type="submit">Duplicate</Button>
@@ -102,14 +103,17 @@ await duplicate(project, result)
    `Dialog.Body`, `Dialog.Footer` — never wrapped in a `<div>`. The frame is the
    flex column; a wrapper breaks scrolling and the pinned footer. For forms,
    wrap the slots in `<form className="contents">`.
-4. **Settle with `resolve(value)` or `dismiss()`** from the surface. Do not keep
+4. **Settle with `resolve(value)`; Cancel calls `useDialog().requestClose`.**
+   `requestClose` runs the close guard. Use `dismiss()` only to close from code on
+   purpose, never for a user's Cancel: it skips the guard. Do not keep
    your own `open` state, and do not render x-dialog surfaces inside shadcn's
    `<Dialog>`.
 5. **Mark the first field `data-autofocus`** when it is not the first tabbable
    element. Otherwise focus goes to the first tabbable element of the surface.
 6. **Guard unsaved work with `useDialogCloseGuard`** inside the surface. It runs
-   on Escape, outside click and the close button. Read reactive values during
-   render, not inside the guard via stale refs. `resolve`/`dismiss` skip it.
+   on Escape, outside click, the close button and `requestClose()`. Read reactive
+   values during render, not inside the guard via stale refs. `resolve`/`dismiss`
+   skip it.
 7. **Opening another dialog from a surface is normal** — `await open(...)`
    inside an event handler. Dialogs stack; Escape closes only the top one.
 8. **Do not open dialogs during render.** Open them from event handlers or

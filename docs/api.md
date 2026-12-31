@@ -144,7 +144,8 @@ type DialogProps<Payload = void, Result = void> = {
 
 A surface is a plain component that receives exactly these props. It returns
 [layout slots](#layout-slots) as a fragment. `resolve` and `dismiss` are deliberate
-actions, so they **skip the close guard**.
+actions, so they **skip the close guard**. For a Cancel button, use
+[`useDialog().requestClose`](#usedialog) instead of `dismiss`, so unsaved work is guarded.
 
 ---
 
@@ -164,7 +165,17 @@ const {
 } = useDialog()
 ```
 
-`requestClose()` closes through the guard, like the titlebar close button.
+`requestClose()` closes through the guard, like the titlebar close button. It is what a
+footer Cancel button should call: it costs nothing when the dialog has no guard and stays
+correct when one is added later.
+
+```tsx
+const { requestClose } = useDialog()
+
+<Button type="button" variant="outline" onClick={requestClose}>
+  Cancel
+</Button>
+```
 
 ---
 

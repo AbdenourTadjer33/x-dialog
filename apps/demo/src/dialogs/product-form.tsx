@@ -13,6 +13,7 @@ import { Spinner } from "@/components/ui/spinner"
 import {
   Dialog,
   defineDialog,
+  useDialog,
   useDialogCloseGuard,
   useDialogs,
   type DialogProps,
@@ -47,8 +48,8 @@ function validate(values: Values): Errors {
 function ProductFormSurface({
   payload,
   resolve,
-  dismiss,
 }: DialogProps<{ product?: Product }, Product>) {
+  const { requestClose } = useDialog()
   const { open } = useDialogs()
   const { saveProduct } = useBackOffice() // the app's own context — dialogs share it
   const initial = React.useMemo(
@@ -150,7 +151,7 @@ function ProductFormSurface({
         <Button
           type="button"
           variant="outline"
-          onClick={dismiss}
+          onClick={requestClose}
           disabled={saving}
         >
           Cancel

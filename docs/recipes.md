@@ -31,15 +31,15 @@ type ConfirmPayload = {
 function ConfirmSurface({
   payload,
   resolve,
-  dismiss,
 }: DialogProps<ConfirmPayload, true>) {
+  const { requestClose } = useDialog()
   return (
     <>
       <Dialog.Body className="text-muted-foreground">
         {payload.description}
       </Dialog.Body>
       <Dialog.Footer>
-        <Button variant="outline" onClick={dismiss}>
+        <Button variant="outline" onClick={requestClose}>
           Cancel
         </Button>
         <Button
@@ -86,10 +86,8 @@ Wrap the slots in `<form className="contents">`: the footer stays pinned and Ent
 submits natively. Works the same with react-hook-form.
 
 ```tsx
-function InviteSurface({
-  resolve,
-  dismiss,
-}: DialogProps<void, { email: string }>) {
+function InviteSurface({ resolve }: DialogProps<void, { email: string }>) {
+  const { requestClose } = useDialog()
   const [email, setEmail] = useState("")
   const [error, setError] = useState<string | null>(null)
 
@@ -116,7 +114,7 @@ function InviteSurface({
         </Field>
       </Dialog.Body>
       <Dialog.Footer>
-        <Button type="button" variant="outline" onClick={dismiss}>
+        <Button type="button" variant="outline" onClick={requestClose}>
           Cancel
         </Button>
         <Button type="submit">Send invite</Button>
@@ -162,8 +160,10 @@ function EditorSurface({
 }
 ```
 
-The guard runs on Escape, outside click and the close button. `resolve()` and
-`dismiss()` skip it.
+The guard runs on Escape, outside click, the close button and
+`useDialog().requestClose()`. `resolve()` and `dismiss()` skip it, so wire Cancel
+buttons to `requestClose`, as every recipe here does: a Cancel that calls `dismiss`
+would discard the edits without asking.
 
 With react-hook-form, read `form.formState.isDirty` during render the same way.
 
@@ -181,10 +181,8 @@ export const customerPickerDialog = defineDialog<void, Customer>({
   component: CustomerPickerSurface,
 })
 
-function CustomerPickerSurface({
-  resolve,
-  dismiss,
-}: DialogProps<void, Customer>) {
+function CustomerPickerSurface({ resolve }: DialogProps<void, Customer>) {
+  const { requestClose } = useDialog()
   const [query, setQuery] = useState("")
   const [selected, setSelected] = useState<Customer | null>(null)
   const { data = [] } = useCustomers(query) // your data hook — providers are shared
@@ -211,7 +209,7 @@ function CustomerPickerSurface({
         ))}
       </Dialog.Body>
       <Dialog.Footer>
-        <Button variant="outline" onClick={dismiss}>
+        <Button variant="outline" onClick={requestClose}>
           Cancel
         </Button>
         <Button
@@ -336,6 +334,6 @@ await user.type(
 - `exitDuration={0}` unmounts closed dialogs synchronously.
 - Query frames by `[data-dialog]` or `[data-kind="…"]`. A stacked modal marks the
   layers beneath it `aria-hidden`, which hides them from `getAllByRole("dialog")`.
-- To unit-test a surface alone, render it directly with fake props:
-  `render(<RenameSurface payload={{ name: "a" }} resolve={resolve} dismiss={dismiss} />)`
-  — slots need no provider; `useDialog()` and `useDialogCloseGuard()` do.
+- Test a surface by opening it through the provider, as above. Rendering it alone
+  with fake props only works when it calls neither `useDialog()` nor
+  `useDialogCloseGuard()`, and a surface with a Cancel button calls `useDialog()`.
