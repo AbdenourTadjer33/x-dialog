@@ -1,5 +1,11 @@
 # @x-dialog/react
 
+## 0.2.1
+
+### Patch Changes
+
+- [`6d25913`](https://github.com/AbdenourTadjer33/x-dialog/commit/6d2591304c774f1d66bc8722e67b92088358ece6) Thanks [@AbdenourTadjer33](https://github.com/AbdenourTadjer33)! - Docs: Cancel buttons should call `useDialog().requestClose`, which runs the close guard, not `dismiss`, which skips it. The `dismiss`, `DialogCloseGuard` and `useDialogCloseGuard` JSDoc now say so, and every example, recipe and the agent skill wire Cancel this way.
+
 ## 0.2.0
 
 ### Minor Changes
